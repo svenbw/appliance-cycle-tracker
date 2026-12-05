@@ -1,0 +1,24 @@
+default_config:
+
+logger:
+  default: info
+  logs:
+    custom_components.appliance_cycle: debug
+
+# A fake washing machine: drag the slider to "switch it on".
+input_number:
+  washer_watts:
+    name: Washer watts
+    min: 0
+    max: 2500
+    step: 1
+    unit_of_measurement: W
+
+template:
+  - sensor:
+      - name: Washer power
+        unique_id: dev_washer_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        state: "{{ states('input_number.washer_watts') }}"

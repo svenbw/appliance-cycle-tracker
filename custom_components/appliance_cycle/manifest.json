@@ -1,0 +1,13 @@
+{
+  "domain": "appliance_cycle",
+  "name": "Appliance Cycle Tracker",
+  "codeowners": ["@svenbw"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http"],
+  "documentation": "https://github.com/svenbw/appliance-cycle-tracker",
+  "integration_type": "helper",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/svenbw/appliance-cycle-tracker/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

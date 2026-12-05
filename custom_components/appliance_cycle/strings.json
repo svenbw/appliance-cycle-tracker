@@ -1,0 +1,155 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add an appliance",
+        "description": "Pick the power (W) or current (A) sensor of the plug or meter the appliance is on. The appliance counts as running once it uses more than the start threshold.",
+        "data": {
+          "name": "Name",
+          "power_entity": "Power or current sensor",
+          "start_threshold": "Start threshold",
+          "average": "Average run length"
+        },
+        "data_description": {
+          "start_threshold": "In the unit of the sensor: e.g. 10 for watts, 0.05 for amps. Standby use must stay below it.",
+          "average": "Your best guess. Every finished run adjusts it, and you can change it any time with the Average run length entity."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Detection and learning",
+            "data": {
+              "stop_threshold": "Stop threshold",
+              "start_delay": "Start delay",
+              "stop_delay": "Stop delay",
+              "min_run": "Ignore runs shorter than",
+              "learn_weight": "Learning",
+              "dead_zone": "Dead zone after start",
+              "stop_count": "Low periods before stopping",
+              "max_run": "Watchdog: give up after"
+            },
+            "data_description": {
+              "stop_threshold": "Running ends when use drops to or below this. Empty: same as the start threshold.",
+              "start_delay": "Use must stay above the start threshold this long. The run still counts from the first moment.",
+              "stop_delay": "Use must stay below the stop threshold this long. Washing machines and dishwashers pause between phases: keep this longer than their longest pause.",
+              "min_run": "Shorter runs are not recorded and do not change the average.",
+              "learn_weight": "How much a finished run moves the average towards its real length. 0% never changes your value, 100% always uses the last run.",
+              "dead_zone": "For this long after the start, drops in use are ignored (e.g. a washer filling with water or a dishwasher heating up).",
+              "stop_count": "How many times use must stay below the stop threshold for the stop delay, with use going up again in between, before the run ends. For appliances with long pauses, such as a dishwasher's drying phase.",
+              "max_run": "A run this long is ended without being recorded, and the appliance_cycle_watchdog event fires. Catches a standby use that stays above the threshold. 0 = off."
+            }
+          },
+          "notifications": {
+            "name": "Notify when done",
+            "data": {
+              "notify_services": "Send to",
+              "notify_message": "Message",
+              "notify_watchdog": "Also notify when the watchdog gives up"
+            },
+            "data_description": {
+              "notify_services": "Notify services, e.g. mobile_app_my_phone for the Home Assistant app. Leave empty for no notifications.",
+              "notify_message": "A template. Available: name, duration_minutes, average_minutes, started_at, ended_at. The appliance's name is the title.",
+              "notify_watchdog": "Sends a notification when a run is ended by the watchdog instead of finishing normally."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "stop_above_start": "The stop threshold can't be higher than the start threshold.",
+      "max_run_in_dead_zone": "The watchdog time must be longer than the dead zone.",
+      "message_required": "Enter a message to send."
+    },
+    "abort": {
+      "already_configured": "This sensor already has an appliance cycle tracker."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Appliance cycle tracker settings",
+        "data": {
+          "power_entity": "Power or current sensor",
+          "start_threshold": "Start threshold"
+        },
+        "data_description": {
+          "start_threshold": "In the unit of the sensor: e.g. 10 for watts, 0.05 for amps. Standby use must stay below it."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Detection and learning",
+            "data": {
+              "stop_threshold": "Stop threshold",
+              "start_delay": "Start delay",
+              "stop_delay": "Stop delay",
+              "min_run": "Ignore runs shorter than",
+              "learn_weight": "Learning",
+              "dead_zone": "Dead zone after start",
+              "stop_count": "Low periods before stopping",
+              "max_run": "Watchdog: give up after"
+            },
+            "data_description": {
+              "stop_threshold": "Running ends when use drops to or below this. Empty: same as the start threshold.",
+              "start_delay": "Use must stay above the start threshold this long. The run still counts from the first moment.",
+              "stop_delay": "Use must stay below the stop threshold this long. Keep it longer than the longest pause between phases.",
+              "min_run": "Shorter runs are not recorded and do not change the average.",
+              "learn_weight": "How much a finished run moves the average towards its real length. 0% never changes your value, 100% always uses the last run.",
+              "dead_zone": "For this long after the start, drops in use are ignored (e.g. a washer filling with water or a dishwasher heating up).",
+              "stop_count": "How many times use must stay below the stop threshold for the stop delay, with use going up again in between, before the run ends. For appliances with long pauses, such as a dishwasher's drying phase.",
+              "max_run": "A run this long is ended without being recorded, and the appliance_cycle_watchdog event fires. Catches a standby use that stays above the threshold. 0 = off."
+            }
+          },
+          "notifications": {
+            "name": "Notify when done",
+            "data": {
+              "notify_services": "Send to",
+              "notify_message": "Message",
+              "notify_watchdog": "Also notify when the watchdog gives up"
+            },
+            "data_description": {
+              "notify_services": "Notify services, e.g. mobile_app_my_phone for the Home Assistant app. Leave empty for no notifications.",
+              "notify_message": "A template. Available: name, duration_minutes, average_minutes, started_at, ended_at. The appliance's name is the title.",
+              "notify_watchdog": "Sends a notification when a run is ended by the watchdog instead of finishing normally."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "stop_above_start": "The stop threshold can't be higher than the start threshold.",
+      "max_run_in_dead_zone": "The watchdog time must be longer than the dead zone.",
+      "message_required": "Enter a message to send."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "running": {
+        "name": "Running"
+      }
+    },
+    "number": {
+      "average_duration": {
+        "name": "Average run length"
+      }
+    },
+    "sensor": {
+      "started_at": {
+        "name": "Started"
+      },
+      "estimated_end": {
+        "name": "Estimated end"
+      },
+      "elapsed": {
+        "name": "Running for"
+      },
+      "remaining": {
+        "name": "Time remaining"
+      },
+      "progress": {
+        "name": "Progress"
+      },
+      "last_run": {
+        "name": "Last run length"
+      }
+    }
+  }
+}

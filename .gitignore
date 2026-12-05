@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+frontend/node_modules/
+# NOTE: custom_components/appliance_cycle/www/*.js is the built card and IS committed (HACS needs it).

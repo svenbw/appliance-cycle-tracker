@@ -1,0 +1,37 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "running": {
+        "default": "mdi:sync-off",
+        "state": {
+          "on": "mdi:sync"
+        }
+      }
+    },
+    "number": {
+      "average_duration": {
+        "default": "mdi:timer-cog-outline"
+      }
+    },
+    "sensor": {
+      "started_at": {
+        "default": "mdi:clock-start"
+      },
+      "estimated_end": {
+        "default": "mdi:clock-end"
+      },
+      "elapsed": {
+        "default": "mdi:timer-outline"
+      },
+      "remaining": {
+        "default": "mdi:timer-sand"
+      },
+      "progress": {
+        "default": "mdi:progress-clock"
+      },
+      "last_run": {
+        "default": "mdi:history"
+      }
+    }
+  }
+}

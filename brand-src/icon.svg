@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Appliance Cycle Tracker: a front-loader whose door is a cycle-progress ring. -->
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4a5c"/>
+      <stop offset="1" stop-color="#2a3644"/>
+    </linearGradient>
+  </defs>
+  <rect x="40" y="16" width="432" height="480" rx="64" fill="url(#body)"/>
+  <!-- control strip -->
+  <rect x="88" y="62" width="128" height="22" rx="11" fill="#5b6b7e"/>
+  <circle cx="372" cy="73" r="17" fill="#5b6b7e"/>
+  <circle cx="424" cy="73" r="17" fill="#18bcf2"/>
+  <!-- door: track + progress arc (about 3/4) with an arrowhead -->
+  <circle cx="256" cy="296" r="138" fill="#1d2631"/>
+  <circle cx="256" cy="296" r="112" fill="none" stroke="#45566a" stroke-width="34"/>
+  <path d="M 256 184 A 112 112 0 1 1 144 296" fill="none" stroke="#18bcf2" stroke-width="34" stroke-linecap="round"/>
+  <path d="M 112 300 L 176 300 L 144 250 Z" fill="#18bcf2" stroke="#18bcf2" stroke-width="10" stroke-linejoin="round"/>
+  <!-- glass -->
+  <circle cx="256" cy="296" r="70" fill="#2f3d4d"/>
+  <path d="M 214 262 A 54 54 0 0 1 262 242" fill="none" stroke="#6f8399" stroke-width="12" stroke-linecap="round"/>
+</svg>

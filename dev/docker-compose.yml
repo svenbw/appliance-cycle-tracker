@@ -1,0 +1,16 @@
+# Local Home Assistant for developing Appliance Cycle Tracker.
+#   cd dev && docker compose up
+#   open http://localhost:8124
+# Rebuild the card with `npm run watch` in ../frontend; restart HA after Python changes.
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: appliance-cycle-dev
+    ports:
+      - "8124:8123"
+    volumes:
+      - ./config:/config
+      - ../custom_components/appliance_cycle:/config/custom_components/appliance_cycle
+    environment:
+      - TZ=Europe/Brussels
+    restart: unless-stopped
