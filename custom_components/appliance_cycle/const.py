@@ -28,6 +28,7 @@ DEFAULT_STOP_COUNT = 1
 DEFAULT_MAX_RUN = 0
 DEFAULT_NOTIFY_MESSAGE = "{{ name }} is done after {{ duration_minutes | round | int }} minutes."
 DEFAULT_NOTIFY_WATCHDOG = True
+
 WATCHDOG_MESSAGE = "{{ name }}: no end detected after {{ duration_minutes | round | int }} minutes, stopped timing."
 
 STORAGE_VERSION = 1

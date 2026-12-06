@@ -17,6 +17,7 @@ from homeassistant.helpers.event import (
 from homeassistant.exceptions import HomeAssistantError, TemplateError
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.template import Template
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -83,6 +84,14 @@ def detector_config(config: dict) -> DetectorConfig:
     )
 
 
+async def async_get_messages(hass: HomeAssistant) -> dict[str, str]:
+    """Notification templates in HA's language ("finished", "watchdog")."""
+    translations = await async_get_translations(hass, hass.config.language, "notification", [DOMAIN])
+    prefix = f"component.{DOMAIN}.notification."
+    fallbacks = {"finished": DEFAULT_NOTIFY_MESSAGE, "watchdog": WATCHDOG_MESSAGE}
+    return {key: translations.get(prefix + key) or fallback for key, fallback in fallbacks.items()}
+
+
 class ApplianceCycle:
     """One monitored appliance."""
 
@@ -97,6 +106,7 @@ class ApplianceCycle:
         self._unsubscribers: list[CALLBACK_TYPE] = []
         self._deadline_unsubscribe: CALLBACK_TYPE | None = None
         self._tick_unsubscribe: CALLBACK_TYPE | None = None
+        self._messages = {"finished": DEFAULT_NOTIFY_MESSAGE, "watchdog": WATCHDOG_MESSAGE}
 
     # -- lifecycle -------------------------------------------------------------
 
@@ -104,6 +114,7 @@ class ApplianceCycle:
         default_average = timedelta(minutes=self.config.get(CONF_AVERAGE, DEFAULT_AVERAGE))
         state = state_from_dict(await self._store.async_load(), default_average)
         self.detector = RunDetector(detector_config(self.config), state)
+        self._messages = await async_get_messages(self.hass)
 
         self._unsubscribers.append(
             async_track_state_change_event(self.hass, [self.power_entity], self._on_power_change)
@@ -214,9 +225,9 @@ class ApplianceCycle:
         if not services:
             return
         if outcome == FINISHED:
-            source = self.config.get(CONF_NOTIFY_MESSAGE) or DEFAULT_NOTIFY_MESSAGE
+            source = self.config.get(CONF_NOTIFY_MESSAGE) or self._messages["finished"]
         elif self.config.get(CONF_NOTIFY_WATCHDOG, DEFAULT_NOTIFY_WATCHDOG):
-            source = WATCHDOG_MESSAGE
+            source = self._messages["watchdog"]
         else:
             return
         try:

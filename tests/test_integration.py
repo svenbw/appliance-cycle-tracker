@@ -268,3 +268,18 @@ async def test_options_flow_sets_notifications(hass: HomeAssistant):
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.runtime_data.config["notify_services"] == ["mobile_app_phone"]
+
+
+async def test_translations_load(hass: HomeAssistant):
+    """The card and the notifications read their texts from the integration's translations."""
+    from homeassistant.helpers.translation import async_get_translations
+
+    from custom_components.appliance_cycle.timer import async_get_messages
+
+    await _setup(hass)
+    card = await async_get_translations(hass, "en", "card", [DOMAIN])
+    assert card[f"component.{DOMAIN}.card.running_for"] == "Running for {time}"
+    assert card[f"component.{DOMAIN}.card.editor.show_bar"] == "Progress bar"
+    messages = await async_get_messages(hass)
+    assert "is done after" in messages["finished"]
+    assert "no end detected" in messages["watchdog"]

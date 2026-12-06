@@ -49,7 +49,38 @@ icon: mdi:washing-machine   # optional
 - **Running:** time running (live clock), start time, time left, expected ready time, progress bar.
   If it takes longer than the average, it shows `+6 min longer than usual` in the warning color.
 - **Off:** the usual run length and the last run (length, end time).
-- Tap opens the details of the Running sensor.
+- Tap opens the details of the Running sensor (change it under *Interactions*).
+
+All options (everything except `entity` is optional and can be set in the card editor):
+
+| Option | Default | What |
+|---|---|---|
+| `entity` | | the appliance's Running sensor |
+| `name` | sensor name | |
+| `icon` | hourglass | |
+| `color` | running color of the theme | running color: a theme color (`blue`, `teal`, `amber`, ...) or any CSS color |
+| `show_bar` | `true` | progress bar while running |
+| `show_value` | `true` | time left / usual run on the right |
+| `show_start_time` | `true` | "since 10:15" and "ready 12:45" |
+| `show_last_run` | `true` | last run length and end time when off |
+| `vertical` | `false` | icon above the text, 2 rows high (like a vertical tile) |
+| `compact` | `false` | hide the second line |
+| `tap_action` | `more-info` | standard [actions](https://www.home-assistant.io/dashboards/actions/) |
+| `hold_action` | `none` | |
+| `double_tap_action` | `none` | |
+
+```yaml
+type: custom:appliance-cycle-card
+entity: binary_sensor.dryer_running
+name: Dryer
+icon: mdi:tumble-dryer
+color: teal
+show_start_time: false
+vertical: true
+hold_action:
+  action: navigate
+  navigation_path: /dashboard-laundry
+```
 
 ### Styling
 
@@ -59,15 +90,16 @@ The card follows your theme. To change its look, set any of these variables in a
 
 | Variable | What | Default |
 |---|---|---|
-| `--appliance-cycle-accent` | running color (icon, time left, bar) | `--state-binary_sensor-running-on-color`, else `--primary-color` |
+| `--appliance-cycle-accent` | running color (icon, time left, bar); the card's `color` option wins over it | `--state-binary_sensor-running-on-color`, else `--primary-color` |
 | `--appliance-cycle-over-color` | color when the run takes longer than usual | `--warning-color` |
 | `--appliance-cycle-idle-color` | icon color when off | `--state-inactive-color` |
-| `--appliance-cycle-padding` | space inside the card | `12px 16px` |
-| `--appliance-cycle-icon-size` | icon circle size | `40px` |
+| `--appliance-cycle-padding` | space inside the card (and around the bar) | `10px` |
+| `--appliance-cycle-icon-size` | icon area size | `36px` |
+| `--appliance-cycle-icon-background` | circle behind the icon (none, like the tile card) | `transparent` |
 | `--appliance-cycle-icon-radius` | icon corners (`50%` = round) | `50%` |
-| `--appliance-cycle-value-size` | font size of the big "time left" value | `20px` |
-| `--appliance-cycle-bar-height` | progress bar height | `6px` |
-| `--appliance-cycle-bar-radius` | progress bar corners | `3px` |
+| `--appliance-cycle-value-size` | font size of the big "time left" value | `16px` |
+| `--appliance-cycle-bar-height` | progress bar height | `3px` |
+| `--appliance-cycle-bar-radius` | progress bar corners | `2px` |
 
 In a theme (applies to every appliance card):
 
@@ -130,6 +162,21 @@ automation:
 `appliance_cycle_watchdog` has the same fields and fires when the watchdog ends a run.
 
 Or "almost done": trigger on `sensor.washer_time_remaining` below 5.
+
+## Translations
+
+Every text, the dashboard card's included, lives in
+`custom_components/appliance_cycle/translations/<language>.json` (`strings.json` is the English source, keep
+`en.json` identical). To add a language, copy `en.json` to e.g. `nl.json` and translate the values:
+
+- `config`, `options`, `entity`: setup dialogs and entity names, shown in each user's language.
+- `notification`: the default notification and watchdog messages (Jinja templates), in the
+  system language set under Settings → System → General.
+- `card`: the dashboard card and its editor (`{time}`-style placeholders), in each user's language.
+  Standard editor labels (Name, Icon, Color, Tap behavior, ...) and the state text come from HA itself.
+  The English texts are built into the card as a fallback, so run `npm run build` after changing `en.json`.
+
+Missing keys fall back to English.
 
 ## Development
 

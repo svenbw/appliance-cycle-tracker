@@ -34,13 +34,13 @@ from .const import (
     DEFAULT_STOP_COUNT,
     DEFAULT_LEARN_WEIGHT,
     DEFAULT_MIN_RUN,
-    DEFAULT_NOTIFY_MESSAGE,
     DEFAULT_NOTIFY_WATCHDOG,
     DEFAULT_START_DELAY,
     DEFAULT_START_THRESHOLD,
     DEFAULT_STOP_DELAY,
     DOMAIN,
 )
+from .timer import async_get_messages
 
 ADVANCED = "advanced"
 NOTIFICATIONS = "notifications"
@@ -61,7 +61,7 @@ def _number_selector(minimum: float, maximum: float, step: float, unit: str | No
     return selector.NumberSelector(config)
 
 
-def _schema(hass: HomeAssistant, config: dict[str, Any], with_name: bool) -> vol.Schema:
+def _schema(hass: HomeAssistant, config: dict[str, Any], with_name: bool, default_message: str) -> vol.Schema:
     fields: dict[Any, Any] = {}
     if with_name:
         fields[vol.Required(CONF_NAME, default=config.get(CONF_NAME, ""))] = selector.TextSelector()
@@ -131,7 +131,7 @@ def _schema(hass: HomeAssistant, config: dict[str, Any], with_name: bool) -> vol
                     )
                 ),
                 vol.Optional(
-                    CONF_NOTIFY_MESSAGE, default=config.get(CONF_NOTIFY_MESSAGE, DEFAULT_NOTIFY_MESSAGE)
+                    CONF_NOTIFY_MESSAGE, default=config.get(CONF_NOTIFY_MESSAGE, default_message)
                 ): selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
                 vol.Optional(
                     CONF_NOTIFY_WATCHDOG, default=config.get(CONF_NOTIFY_WATCHDOG, DEFAULT_NOTIFY_WATCHDOG)
@@ -182,7 +182,12 @@ class ApplianceCycleConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(title=name, data=data)
         return self.async_show_form(
             step_id="user",
-            data_schema=_schema(self.hass, _flatten(user_input) if user_input else {}, True),
+            data_schema=_schema(
+                self.hass,
+                _flatten(user_input) if user_input else {},
+                True,
+                (await async_get_messages(self.hass))["finished"],
+            ),
             errors=errors,
         )
 
@@ -202,5 +207,7 @@ class ApplianceCycleOptionsFlow(OptionsFlow):
             if not errors:
                 return self.async_create_entry(data=data)
         return self.async_show_form(
-            step_id="init", data_schema=_schema(self.hass, config, False), errors=errors
+            step_id="init",
+            data_schema=_schema(self.hass, config, False, (await async_get_messages(self.hass))["finished"]),
+            errors=errors,
         )

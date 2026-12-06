@@ -123,7 +123,30 @@
   "entity": {
     "binary_sensor": {
       "running": {
-        "name": "Running"
+        "name": "Running",
+        "state_attributes": {
+          "started_at": {
+            "name": "Started"
+          },
+          "estimated_end": {
+            "name": "Estimated end"
+          },
+          "average_minutes": {
+            "name": "Average run length (min)"
+          },
+          "last_run_minutes": {
+            "name": "Last run length (min)"
+          },
+          "last_run_ended_at": {
+            "name": "Last run ended"
+          },
+          "runs_recorded": {
+            "name": "Runs recorded"
+          },
+          "power_entity": {
+            "name": "Power sensor"
+          }
+        }
       }
     },
     "number": {
@@ -150,6 +173,34 @@
       "last_run": {
         "name": "Last run length"
       }
+    }
+  },
+  "notification": {
+    "finished": "{{ name }} is done after {{ duration_minutes | round | int }} minutes.",
+    "watchdog": "{{ name }}: no end detected after {{ duration_minutes | round | int }} minutes, stopped timing."
+  },
+  "card": {
+    "card_name": "Appliance Cycle Tracker",
+    "card_description": "How long an appliance has been running and how long it still needs.",
+    "choose_entity": "Choose the Running sensor of an appliance cycle tracker",
+    "entity_not_found": "Entity not found: {entity}",
+    "running_for": "Running for {time}",
+    "since": "since {time}",
+    "left": "left",
+    "left_ready": "left · ready {time}",
+    "longer_than_usual": "longer than usual",
+    "usual_run": "usual run",
+    "last_run": "last run {duration}",
+    "last_run_ended": "last run {duration}, ended {time}",
+    "duration_minutes": "{minutes} min",
+    "duration_hours": "{hours} h {minutes} min",
+    "editor": {
+      "entity": "Appliance (Running sensor)",
+      "show_bar": "Progress bar",
+      "show_value": "Time left / usual run",
+      "show_start_time": "Start time",
+      "show_last_run": "Last run (when off)",
+      "compact": "Compact (hide the second line)"
     }
   }
 }
