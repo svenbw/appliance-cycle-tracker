@@ -46,7 +46,7 @@
               "notify_watchdog": "Also notify when the watchdog gives up"
             },
             "data_description": {
-              "notify_services": "Notify services, e.g. mobile_app_my_phone for the Home Assistant app. Leave empty for no notifications.",
+              "notify_services": "Phones with the Home Assistant app, or other notify services. Leave empty for no notifications.",
               "notify_message": "A template. Available: name, duration_minutes, average_minutes, started_at, ended_at. The appliance's name is the title.",
               "notify_watchdog": "Sends a notification when a run is ended by the watchdog instead of finishing normally."
             }
@@ -106,7 +106,7 @@
               "notify_watchdog": "Also notify when the watchdog gives up"
             },
             "data_description": {
-              "notify_services": "Notify services, e.g. mobile_app_my_phone for the Home Assistant app. Leave empty for no notifications.",
+              "notify_services": "Phones with the Home Assistant app, or other notify services. Leave empty for no notifications.",
               "notify_message": "A template. Available: name, duration_minutes, average_minutes, started_at, ended_at. The appliance's name is the title.",
               "notify_watchdog": "Sends a notification when a run is ended by the watchdog instead of finishing normally."
             }

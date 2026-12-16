@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import Any
 
 import voluptuous as vol
@@ -11,7 +12,8 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
-from homeassistant.helpers import selector
+from homeassistant.helpers import device_registry as dr, selector
+from homeassistant.util import slugify
 
 from .const import (
     CONF_AVERAGE,
@@ -49,9 +51,30 @@ SECTIONS = (ADVANCED, NOTIFICATIONS)
 _NOT_TARGETS = {"send_message", "notify", "persistent_notification"}
 
 
-def _notify_services(hass: HomeAssistant, chosen: list[str]) -> list[str]:
-    services = {service for service in hass.services.async_services_for_domain("notify") if service not in _NOT_TARGETS}
-    return sorted(services | set(chosen))
+def _mobile_app_names(hass: HomeAssistant) -> dict[str, str]:
+    """Notify service -> device name as shown in HA, for phones with the companion app."""
+    registry = dr.async_get(hass)
+    names: dict[str, str] = {}
+    for entry in hass.config_entries.async_loaded_entries("mobile_app"):
+        # The service is named after the name the app registered with, not after a later rename.
+        if not (registered_name := entry.data.get("device_name")):
+            continue
+        devices = dr.async_entries_for_config_entry(registry, entry.entry_id)
+        name = (devices[0].name_by_user or devices[0].name) if devices else None
+        names[slugify(f"mobile_app_{registered_name}")] = name or registered_name
+    return names
+
+
+def _notify_options(hass: HomeAssistant, chosen: list[str]) -> list[selector.SelectOptionDict]:
+    services = set(hass.services.async_services_for_domain("notify")) - _NOT_TARGETS | set(chosen)
+    names = _mobile_app_names(hass)
+    labels = {service: names.get(service, service) for service in services}
+    count = Counter(labels.values())
+    options = [
+        selector.SelectOptionDict(value=service, label=label if count[label] == 1 else f"{label} ({service})")
+        for service, label in labels.items()
+    ]
+    return sorted(options, key=lambda option: option["label"].casefold())
 
 
 def _number_selector(minimum: float, maximum: float, step: float, unit: str | None = None) -> selector.NumberSelector:
@@ -119,12 +142,13 @@ def _schema(hass: HomeAssistant, config: dict[str, Any], with_name: bool, defaul
         {"collapsed": True},
     )
     chosen = list(config.get(CONF_NOTIFY_SERVICES, []))
-    fields[vol.Optional(NOTIFICATIONS, default={})] = section(
+    # No default on the section itself: the frontend would use it instead of the fields' own defaults.
+    fields[vol.Optional(NOTIFICATIONS)] = section(
         vol.Schema(
             {
                 vol.Optional(CONF_NOTIFY_SERVICES, default=chosen): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=_notify_services(hass, chosen),
+                        options=_notify_options(hass, chosen),
                         multiple=True,
                         custom_value=True,
                         mode=selector.SelectSelectorMode.DROPDOWN,

@@ -6,14 +6,18 @@ Requires: pip install pytest-homeassistant-custom-component
 from datetime import timedelta
 
 import pytest
+import voluptuous as vol
 
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 
 pytest.importorskip("pytest_homeassistant_custom_component")
 
 from pytest_homeassistant_custom_component.common import (  # noqa: E402
+    MockConfigEntry,
     async_capture_events,
     async_fire_time_changed,
     async_mock_service,
@@ -268,6 +272,46 @@ async def test_options_flow_sets_notifications(hass: HomeAssistant):
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.runtime_data.config["notify_services"] == ["mobile_app_phone"]
+
+
+def _notify_form(result) -> tuple[object, dict]:
+    """The notifications section's key, and its fields by name -> (key, selector)."""
+    key, form = next((k, v) for k, v in result["data_schema"].schema.items() if k == "notifications")
+    return key, {str(k): (k, v) for k, v in form.schema.schema.items()}
+
+
+async def test_options_flow_shows_saved_services(hass: HomeAssistant):
+    entry = await _setup(hass, notifications={"notify_services": ["mobile_app_phone"], "notify_message": "done"})
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    key, fields = _notify_form(result)
+    # A default on the section makes the frontend ignore the defaults of the fields in it.
+    assert key.default is vol.UNDEFINED
+    assert fields["notify_services"][0].default() == ["mobile_app_phone"]
+    assert fields["notify_message"][0].default() == "done"
+
+
+async def test_notify_options_use_device_names(hass: HomeAssistant):
+    registry = dr.async_get(hass)
+    for registered, renamed in (("Pixel 9", "Sven's phone"), ("Pixel 8a", None), ("Tab A", "Tablet"), ("Tab B", "Tablet")):
+        app = MockConfigEntry(domain="mobile_app", data={"device_name": registered}, state=ConfigEntryState.LOADED)
+        app.add_to_hass(hass)
+        device = registry.async_get_or_create(
+            config_entry_id=app.entry_id, identifiers={("mobile_app", registered)}, name=registered
+        )
+        registry.async_update_device(device.id, name_by_user=renamed)
+    for service in ("mobile_app_pixel_9", "mobile_app_pixel_8a", "mobile_app_tab_a", "mobile_app_tab_b", "telegram"):
+        async_mock_service(hass, "notify", service)
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    _, fields = _notify_form(result)
+    assert fields["notify_services"][1].config["options"] == [
+        {"value": "mobile_app_pixel_8a", "label": "Pixel 8a"},
+        {"value": "mobile_app_pixel_9", "label": "Sven's phone"},
+        {"value": "mobile_app_tab_a", "label": "Tablet (mobile_app_tab_a)"},
+        {"value": "mobile_app_tab_b", "label": "Tablet (mobile_app_tab_b)"},
+        {"value": "telegram", "label": "telegram"},
+    ]
+    for app in hass.config_entries.async_entries("mobile_app"):  # never really set up, so don't unload them
+        app.mock_state(hass, ConfigEntryState.NOT_LOADED)
 
 
 async def test_translations_load(hass: HomeAssistant):

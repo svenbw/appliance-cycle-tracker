@@ -139,8 +139,8 @@ A run that is going on when HA restarts keeps its start time.
 ### Notify when done
 
 The easy way: open **Notify when done** when adding the appliance (or later under
-*Configure*) and pick one or more notify services, e.g. `mobile_app_my_phone` for the
-Home Assistant app. The message is a template with `name`, `duration_minutes`,
+*Configure*) and pick one or more phones with the Home Assistant app (listed by device
+name) or other notify services. The message is a template with `name`, `duration_minutes`,
 `average_minutes`, `started_at` and `ended_at`; the title is the appliance's name. By
 default you are also told when the watchdog gives up on a run.
 
