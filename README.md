@@ -136,6 +136,9 @@ card_mod:
 
 A run that is going on when HA restarts keeps its start time.
 
+The appliance is listed under **Connected devices** on the page of the device that measures its
+power, e.g. the smart plug.
+
 ### Notify when done
 
 The easy way: open **Notify when done** when adding the appliance (or later under

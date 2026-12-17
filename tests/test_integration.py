@@ -11,7 +11,7 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
 
 pytest.importorskip("pytest_homeassistant_custom_component")
@@ -312,6 +312,36 @@ async def test_notify_options_use_device_names(hass: HomeAssistant):
     ]
     for app in hass.config_entries.async_entries("mobile_app"):  # never really set up, so don't unload them
         app.mock_state(hass, ConfigEntryState.NOT_LOADED)
+
+
+async def test_connected_to_power_device(hass: HomeAssistant):
+    """The appliance hangs under the device of its power sensor, and follows a change of sensor."""
+    devices = dr.async_get(hass)
+    plug_entry = MockConfigEntry(domain="plug")
+    plug_entry.add_to_hass(hass)
+    plugs = {}
+    for name in ("washer", "other"):
+        plugs[name] = devices.async_get_or_create(config_entry_id=plug_entry.entry_id, identifiers={("plug", name)})
+        er.async_get(hass).async_get_or_create(
+            "sensor", "plug", name, suggested_object_id=f"{name}_power", device_id=plugs[name].id, config_entry=plug_entry
+        )
+    if hasattr(devices, "async_get_or_create_child"):  # sub-devices: HA 2026.8 and later
+        socket = devices.async_get_or_create_child(
+            config_entry_id=plug_entry.entry_id, identifiers={("plug", "socket")}, parent_device_id=plugs["other"].id
+        )
+        er.async_get(hass).async_update_entity("sensor.other_power", device_id=socket.id)
+
+    entry = await _setup(hass)
+
+    def via_device_id():
+        return dr.async_entries_for_config_entry(devices, entry.entry_id)[0].via_device_id
+
+    assert via_device_id() == plugs["washer"].id
+
+    for power_entity, expected in (("sensor.other_power", plugs["other"].id), ("sensor.template_power", None)):
+        hass.config_entries.async_update_entry(entry, options={**entry.data, "power_entity": power_entity})
+        await hass.async_block_till_done()
+        assert via_device_id() == expected
 
 
 async def test_translations_load(hass: HomeAssistant):
