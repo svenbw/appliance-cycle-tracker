@@ -24,6 +24,7 @@ class DetectorConfig:
     dead_zone: timedelta = timedelta(0)  # after the start, low readings don't count
     stop_count: int = 1  # low periods (each >= stop_delay) needed before the run ends
     max_run: timedelta | None = None  # watchdog: give up on a run this long
+    resume_window: timedelta = timedelta(0)  # A start this soon after a run ended continues that run
 
 
 FINISHED = "finished"  # recorded, average learned
@@ -53,6 +54,8 @@ class DetectorState:
     low_periods: int = 0  # low periods counted in the current run
     low_counted: bool = False  # the current low period was already counted
     rearm: bool = False  # after the watchdog: wait for low use before a new start
+    ended: Run | None = None  # the run that ended last, as long as it can still be resumed
+    ended_average: timedelta | None = None  # the average before that run was learned
 
 
 class RunDetector:
@@ -104,6 +107,7 @@ class RunDetector:
                 state.low_periods = 0
                 state.low_counted = False
                 self._pending_start = None
+                self._resume()
             return None
 
         watchdog = self._watchdog_at()
@@ -131,6 +135,7 @@ class RunDetector:
 
     def set_average(self, average: timedelta) -> None:
         self.state.average = average
+        self.state.ended_average = None  # a resume must not undo a manual change
 
     # -- derived values --------------------------------------------------------
 
@@ -175,6 +180,25 @@ class RunDetector:
             return None
         return self.state.started_at + self.config.max_run
 
+    def _resume(self) -> None:
+        """The run that just started continues the previous one if it follows soon enough."""
+        state = self.state
+        previous, previous_average = state.ended, state.ended_average
+        state.ended = state.ended_average = None
+        assert state.started_at is not None
+        if previous is None or not self.config.resume_window:
+            return
+        if state.started_at - previous.ended_at > self.config.resume_window:
+            return
+        state.started_at = previous.started_at
+        # The stop that ended the previous run turned out to be a pause: one more low period ends it.
+        state.low_periods = max(0, self.config.stop_count - 1)
+        # Forget that the previous run was recorded and learned from.
+        if state.history and state.history[0] == previous:
+            del state.history[0]
+        if previous_average is not None:
+            state.average = previous_average
+
     def _end(self, ended_at: datetime, outcome: str) -> Run:
         state = self.state
         run = Run(state.started_at or ended_at, ended_at, outcome)
@@ -182,6 +206,7 @@ class RunDetector:
         state.started_at = None
         state.low_periods = 0
         state.low_counted = False
+        state.ended = state.ended_average = None
         self._pending_stop = None
 
         if outcome == WATCHDOG:
@@ -190,6 +215,9 @@ class RunDetector:
             run.outcome = TOO_SHORT  # a blip (kettle, pump spin, ...): not a real cycle
         if run.outcome != FINISHED:
             return run
+        if self.config.resume_window:
+            state.ended = run
+            state.ended_average = state.average
 
         state.history.insert(0, run)
         del state.history[HISTORY_SIZE:]
@@ -212,6 +240,16 @@ def state_to_dict(state: DetectorState) -> dict:
         "low_periods": state.low_periods,
         "low_counted": state.low_counted,
         "rearm": state.rearm,
+        "ended": (
+            {
+                "started_at": state.ended.started_at.isoformat(),
+                "ended_at": state.ended.ended_at.isoformat(),
+                "outcome": state.ended.outcome,
+            }
+            if state.ended
+            else None
+        ),
+        "ended_average": state.ended_average.total_seconds() if state.ended_average is not None else None,
         "history": [
             {"started_at": run.started_at.isoformat(), "ended_at": run.ended_at.isoformat()}
             for run in state.history
@@ -223,6 +261,8 @@ def state_from_dict(data: dict | None, default_average: timedelta) -> DetectorSt
     if not data:
         return DetectorState(average=default_average)
     started_at = data.get("started_at")
+    ended = data.get("ended")
+    ended_average = data.get("ended_average")
     return DetectorState(
         average=timedelta(seconds=data.get("average") or default_average.total_seconds()),
         running=bool(data.get("running")) and started_at is not None,
@@ -230,6 +270,16 @@ def state_from_dict(data: dict | None, default_average: timedelta) -> DetectorSt
         low_periods=int(data.get("low_periods", 0)),
         low_counted=bool(data.get("low_counted", False)),
         rearm=bool(data.get("rearm", False)),
+        ended=(
+            Run(
+                datetime.fromisoformat(ended["started_at"]),
+                datetime.fromisoformat(ended["ended_at"]),
+                ended.get("outcome", FINISHED),
+            )
+            if ended
+            else None
+        ),
+        ended_average=timedelta(seconds=ended_average) if ended_average is not None else None,
         history=[
             Run(datetime.fromisoformat(run["started_at"]), datetime.fromisoformat(run["ended_at"]))
             for run in data.get("history", [])

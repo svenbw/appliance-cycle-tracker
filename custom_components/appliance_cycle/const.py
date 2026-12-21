@@ -13,6 +13,7 @@ CONF_LEARN_WEIGHT = "learn_weight"  # percent
 CONF_DEAD_ZONE = "dead_zone"  # minutes
 CONF_STOP_COUNT = "stop_count"
 CONF_MAX_RUN = "max_run"  # minutes, 0 = off
+CONF_RESUME_WINDOW = "resume_window"  # minutes, 0 = off
 CONF_NOTIFY_SERVICES = "notify_services"  # notify.<service> names, without the domain
 CONF_NOTIFY_MESSAGE = "notify_message"  # template
 CONF_NOTIFY_WATCHDOG = "notify_watchdog"
@@ -26,6 +27,7 @@ DEFAULT_LEARN_WEIGHT = 30
 DEFAULT_DEAD_ZONE = 0
 DEFAULT_STOP_COUNT = 1
 DEFAULT_MAX_RUN = 0
+DEFAULT_RESUME_WINDOW = 0
 DEFAULT_NOTIFY_MESSAGE = "{{ name }} is done after {{ duration_minutes | round | int }} minutes."
 DEFAULT_NOTIFY_WATCHDOG = True
 

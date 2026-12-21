@@ -31,6 +31,7 @@ from .const import (
     CONF_NOTIFY_SERVICES,
     CONF_NOTIFY_WATCHDOG,
     CONF_POWER_ENTITY,
+    CONF_RESUME_WINDOW,
     CONF_START_DELAY,
     CONF_START_THRESHOLD,
     CONF_STOP_DELAY,
@@ -43,6 +44,7 @@ from .const import (
     DEFAULT_MIN_RUN,
     DEFAULT_NOTIFY_MESSAGE,
     DEFAULT_NOTIFY_WATCHDOG,
+    DEFAULT_RESUME_WINDOW,
     DEFAULT_START_DELAY,
     DEFAULT_START_THRESHOLD,
     DEFAULT_STOP_DELAY,
@@ -81,6 +83,7 @@ def detector_config(config: dict) -> DetectorConfig:
         dead_zone=timedelta(minutes=config.get(CONF_DEAD_ZONE, DEFAULT_DEAD_ZONE)),
         stop_count=int(config.get(CONF_STOP_COUNT, DEFAULT_STOP_COUNT)),
         max_run=timedelta(minutes=max_run) if (max_run := config.get(CONF_MAX_RUN, DEFAULT_MAX_RUN)) else None,
+        resume_window=timedelta(minutes=config.get(CONF_RESUME_WINDOW, DEFAULT_RESUME_WINDOW)),
     )
 
 

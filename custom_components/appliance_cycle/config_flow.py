@@ -26,6 +26,7 @@ from .const import (
     CONF_NOTIFY_SERVICES,
     CONF_NOTIFY_WATCHDOG,
     CONF_POWER_ENTITY,
+    CONF_RESUME_WINDOW,
     CONF_START_DELAY,
     CONF_START_THRESHOLD,
     CONF_STOP_DELAY,
@@ -37,6 +38,7 @@ from .const import (
     DEFAULT_LEARN_WEIGHT,
     DEFAULT_MIN_RUN,
     DEFAULT_NOTIFY_WATCHDOG,
+    DEFAULT_RESUME_WINDOW,
     DEFAULT_START_DELAY,
     DEFAULT_START_THRESHOLD,
     DEFAULT_STOP_DELAY,
@@ -123,6 +125,9 @@ def _schema(hass: HomeAssistant, config: dict[str, Any], with_name: bool, defaul
                 vol.Required(
                     CONF_STOP_COUNT, default=config.get(CONF_STOP_COUNT, DEFAULT_STOP_COUNT)
                 ): _number_selector(1, 10, 1),
+                vol.Required(
+                    CONF_RESUME_WINDOW, default=config.get(CONF_RESUME_WINDOW, DEFAULT_RESUME_WINDOW)
+                ): _number_selector(0, 240, 1, "min"),
                 vol.Required(CONF_MAX_RUN, default=config.get(CONF_MAX_RUN, DEFAULT_MAX_RUN)): _number_selector(
                     0, 1440, 1, "min"
                 ),

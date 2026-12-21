@@ -31,6 +31,7 @@ Then go to **Settings → Devices & services → Add integration → Appliance C
 | Stop delay (180 s) | Use must stay low this long before the run ends. Keep it longer than the longest pause between phases of a washer/dishwasher. The run ends at the first low moment. |
 | Dead zone after start (0 min) | For this long after the start, drops are ignored (washer filling with water, dishwasher heating up). |
 | Low periods before stopping (1) | How many times use must stay low for the stop delay, with use going up in between, before the run ends. For long pauses such as a dishwasher's drying phase. |
+| Same run if it restarts within (0 = off) | A start this soon after a stop carries on as the same run: the start time is kept, the stop is not recorded and the average is not touched by it. The stop is still reported when it happens (event, notification), and again at the real end. Counted from the first low moment, so it only matters when longer than the stop delay. |
 | Watchdog: give up after (0 = off) | A run this long is ended without being recorded, and `appliance_cycle_watchdog` fires. Catches standby use that stays above the threshold. A new run only starts after use first drops below the stop threshold. |
 | Ignore runs shorter than (5 min) | Shorter runs are not recorded and don't touch the average. |
 | Learning (30%) | How far each finished run moves the average towards its real length. 0% = keep your value, 100% = use the last run. |

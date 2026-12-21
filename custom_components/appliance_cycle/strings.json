@@ -25,6 +25,7 @@
               "learn_weight": "Learning",
               "dead_zone": "Dead zone after start",
               "stop_count": "Low periods before stopping",
+              "resume_window": "Same run if it restarts within",
               "max_run": "Watchdog: give up after"
             },
             "data_description": {
@@ -35,6 +36,7 @@
               "learn_weight": "How much a finished run moves the average towards its real length. 0% never changes your value, 100% always uses the last run.",
               "dead_zone": "For this long after the start, drops in use are ignored (e.g. a washer filling with water or a dishwasher heating up).",
               "stop_count": "How many times use must stay below the stop threshold for the stop delay, with use going up again in between, before the run ends. For appliances with long pauses, such as a dishwasher's drying phase.",
+              "resume_window": "If the appliance starts again this soon after it stopped, it carries on as the same run: the start time is kept and the stop is forgotten (not recorded, average unchanged). The stop itself is still reported, so you get a notification at the pause and again at the real end. Only matters when longer than the stop delay. 0 = off.",
               "max_run": "A run this long is ended without being recorded, and the appliance_cycle_watchdog event fires. Catches a standby use that stays above the threshold. 0 = off."
             }
           },
@@ -85,6 +87,7 @@
               "learn_weight": "Learning",
               "dead_zone": "Dead zone after start",
               "stop_count": "Low periods before stopping",
+              "resume_window": "Same run if it restarts within",
               "max_run": "Watchdog: give up after"
             },
             "data_description": {
@@ -95,6 +98,7 @@
               "learn_weight": "How much a finished run moves the average towards its real length. 0% never changes your value, 100% always uses the last run.",
               "dead_zone": "For this long after the start, drops in use are ignored (e.g. a washer filling with water or a dishwasher heating up).",
               "stop_count": "How many times use must stay below the stop threshold for the stop delay, with use going up again in between, before the run ends. For appliances with long pauses, such as a dishwasher's drying phase.",
+              "resume_window": "If the appliance starts again this soon after it stopped, it carries on as the same run: the start time is kept and the stop is forgotten (not recorded, average unchanged). The stop itself is still reported, so you get a notification at the pause and again at the real end. Only matters when longer than the stop delay. 0 = off.",
               "max_run": "A run this long is ended without being recorded, and the appliance_cycle_watchdog event fires. Catches a standby use that stays above the threshold. 0 = off."
             }
           },

@@ -211,3 +211,84 @@ def test_after_watchdog_needs_low_use_before_new_start():
     run_detector.update(2000, at(140))
     run_detector.check(at(141))
     assert run_detector.state.running
+
+
+def test_restart_within_resume_window_continues_the_run():
+    run_detector = make(average=60, weight=0.5, resume_window=timedelta(minutes=15))
+    first = run_cycle(run_detector, 0, 40)
+    assert first.outcome == detector.FINISHED
+    assert run_detector.state.average == timedelta(minutes=50)
+    run_detector.update(2000, at(48))  # door closed, program resumes
+    run_detector.check(at(49))
+    assert run_detector.state.running
+    assert run_detector.state.started_at == at(0)
+    assert run_detector.state.history == []
+    assert run_detector.state.average == timedelta(minutes=60)  # the pause is not learned
+    run_detector.update(1, at(80))
+    run = run_detector.check(at(83))
+    assert run.duration == timedelta(minutes=80)
+    assert run_detector.state.average == timedelta(minutes=70)
+    assert len(run_detector.state.history) == 1
+
+
+def test_restart_after_resume_window_is_a_new_run():
+    run_detector = make(resume_window=timedelta(minutes=15))
+    run_cycle(run_detector, 0, 40)
+    run_detector.update(2000, at(56))
+    run_detector.check(at(57))
+    assert run_detector.state.started_at == at(56)
+    assert len(run_detector.state.history) == 1
+
+
+def test_no_resume_when_window_is_off():
+    run_detector = make()
+    run_cycle(run_detector, 0, 40)
+    run_detector.update(2000, at(45))
+    run_detector.check(at(46))
+    assert run_detector.state.started_at == at(45)
+
+
+def test_resume_keeps_manual_average():
+    run_detector = make(average=60, weight=0.5, resume_window=timedelta(minutes=15))
+    run_cycle(run_detector, 0, 40)
+    run_detector.set_average(timedelta(minutes=90))
+    run_detector.update(2000, at(48))
+    run_detector.check(at(49))
+    assert run_detector.state.started_at == at(0)
+    assert run_detector.state.average == timedelta(minutes=90)
+
+
+def test_resume_with_stop_count_needs_one_more_low_period():
+    run_detector = make(stop_count=2, resume_window=timedelta(minutes=15))
+    run_detector.update(2000, at(0))
+    run_detector.check(at(1))
+    run_detector.update(1, at(20))
+    run_detector.check(at(24))
+    run_detector.update(2000, at(30))
+    run_detector.update(1, at(40))
+    assert run_detector.check(at(43)).outcome == detector.FINISHED
+    run_detector.update(2000, at(45))  # reopened after the "end": resumes
+    run_detector.check(at(46))
+    run_detector.update(1, at(70))
+    run = run_detector.check(at(73))
+    assert run is not None and run.duration == timedelta(minutes=70)
+
+
+def test_short_blip_is_not_resumed():
+    run_detector = make(resume_window=timedelta(minutes=15))
+    run_cycle(run_detector, 0, 3)  # too short
+    run_detector.update(2000, at(10))
+    run_detector.check(at(11))
+    assert run_detector.state.started_at == at(10)
+
+
+def test_resumable_run_survives_restart():
+    run_detector = make(average=60, weight=0.5, resume_window=timedelta(minutes=15))
+    run_cycle(run_detector, 0, 40)
+    restored = detector.state_from_dict(detector.state_to_dict(run_detector.state), timedelta(minutes=1))
+    assert restored == run_detector.state
+    restarted = detector.RunDetector(run_detector.config, restored)
+    restarted.update(2000, at(48))
+    restarted.check(at(49))
+    assert restarted.state.started_at == at(0)
+    assert restarted.state.average == timedelta(minutes=60)
